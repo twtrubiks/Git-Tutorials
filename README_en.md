@@ -2034,6 +2034,78 @@ git status
 
 I suggest everyone to operate it yourself.
 
+## git gc
+
+git gc is Git's Garbage Collector.
+
+It cleans up unnecessary objects, compresses files, and optimizes repository performance.
+
+If you want to make the `.git` folder smaller, you can consider using the following command,
+
+```cmd
+git gc --aggressive --prune=now
+```
+
+`--aggressive` uses a more thorough but time-consuming optimization strategy.
+
+`--prune=now` immediately deletes all unreachable objects.
+
+Effects,
+
+1. Space optimization: greatly reduces the size of the `.git` directory
+
+2. Performance improvement: speeds up Git operations
+
+3. Thorough cleanup: removes all useless objects and references
+
+When to use
+
+•  When the repository becomes very large
+
+•  After a large number of branch merges and deletions
+
+Additional notes
+
+* To reduce the size, use `git gc`, not just deleting branches
+
+  A branch is just a pointer to a commit. `git branch -D` only deletes that pointer,
+
+  the commit objects underneath still remain in `.git`, so the size will not get smaller.
+
+  These unreferenced (unreachable) objects are only really removed after running `git gc`.
+
+  (If the branch has already been merged, its commits are still used by other branches, so deleting the branch will not free any space)
+
+* `git gc` can be run on any branch
+
+  Because `git gc` works on the whole repository (the entire `.git` folder),
+
+  it has nothing to do with the branch you are currently on. The result is the same on any branch.
+
+* Running `git gc` directly is not the same as `git gc --aggressive --prune=now`
+
+  `git gc` only does normal compression, and only removes unreachable objects older than 2 weeks (default `--prune=2.weeks.ago`),
+
+  so running `git gc` right after deleting a branch may not make the size smaller immediately.
+
+  Adding `--prune=now` removes them immediately, and `--aggressive` compresses more thoroughly (but takes longer).
+
+  `git gc` is enough for daily use. Use `--aggressive --prune=now` when you want to shrink the repository as much as possible.
+
+  (Note: commits still recorded in the reflog are not considered unreachable, so they will not be removed even with `--prune=now`)
+
+## git-filter-repo
+
+If the repository is large because big files were committed in the history, or a password / token was committed by accident,
+
+`git gc` alone cannot remove them (because these objects still exist in the history).
+
+In this case you need [git-filter-repo](https://github.com/newren/git-filter-repo) to rewrite the history.
+
+Since this content is a bit more, I wrote another article.
+
+[git-filter-repo tutorial :memo:](https://github.com/twtrubiks/Git-Tutorials/blob/master/git_filter_repo_tutorial_en.md)
+
 ## git Submodule
 
 Since this content is a bit more, I wrote another article.

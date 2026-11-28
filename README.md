@@ -2265,6 +2265,48 @@ git gc --aggressive --prune=now
 
 •  進行了大量的分支合併、刪除操作後
 
+補充說明
+
+* 想要降低容量，要使用 `git gc`，而不是只刪除 branch
+
+  branch 只是一個指向 commit 的指標，`git branch -D` 只是把這個指標刪掉，
+
+  底下的 commit 物件還是留在 `.git` 裡面，所以容量不會變小，
+
+  要等到執行 `git gc` 之後，這些沒有人指向（不可達到）的物件才會真正被清掉。
+
+  (如果該 branch 已經被 merge 過，它的 commit 仍然被其他 branch 使用，刪除 branch 也不會釋放任何空間)
+
+* `git gc` 在哪個 branch 執行都可以
+
+  因為 `git gc` 是針對整個儲存庫（整個 `.git` 資料夾）進行整理，
+
+  和目前所在的 branch 無關，在任何一個 branch 執行的結果都是一樣的。
+
+* 直接執行 `git gc` 不等於 `git gc --aggressive --prune=now`
+
+  `git gc` 只做一般的壓縮，而且只會清掉超過 2 週的不可達到物件 (預設 `--prune=2.weeks.ago`)，
+
+  所以剛刪除 branch 後直接執行 `git gc`，容量不一定會馬上變小，
+
+  加上 `--prune=now` 才會立即清除，`--aggressive` 則是壓縮得更徹底 (但比較耗時)。
+
+  平常使用 `git gc` 就足夠了，想把儲存庫壓到最小時再使用 `--aggressive --prune=now`。
+
+  (注意：還被 reflog 記錄到的 commit 不算不可達到，即使使用 `--prune=now` 也不會被清掉)
+
+## git-filter-repo
+
+如果容量很大是因為歷史中曾經 commit 過大檔案，或是不小心把密碼、Token commit 進去了，
+
+單靠 `git gc` 是清不掉的 (因為這些物件還存在歷史裡面)，
+
+這時候需要使用 [git-filter-repo](https://github.com/newren/git-filter-repo) 來改寫歷史。
+
+由於這個內容稍微比較多，所以我另外寫了一篇，
+
+[git-filter-repo tutorial :memo:](https://github.com/twtrubiks/Git-Tutorials/blob/master/git_filter_repo_tutorial.md)
+
 ## git Submodule
 
 由於這個內容稍微比較多，所以我另外寫了一篇，
